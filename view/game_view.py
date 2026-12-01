@@ -185,6 +185,10 @@ class GameView:
         # Affiche le décompte par-dessus le circuit
         self._draw_countdown(model)
 
+        # Affiche le résultat lorsque la course est terminée.
+        if model.is_race_finished():
+            self._draw_victory(model)
+
     def _draw_race_markers(self, model: GameModel) -> None:
         """
         Appel : Depuis _draw_racing().
@@ -372,6 +376,75 @@ class GameView:
         )
 
 
-            
+    def _draw_victory(self, model: GameModel) -> None:
+        """Affiche le gagnant et son temps à la fin de la course."""
+        race = model.race_coordinator
+
+        if race is None or race.winner is None:
+            return
+
+        # Couleur et nom du joueur gagnant
+        if race.winner == "player1":
+            winner_name = "orange"
+            winner_color = (255, 165, 0)
+        else:
+            winner_name = "violet"
+            winner_color = (145, 70, 200)
+
+        # Panneau au centre de l'écran
+        panel = pygame.Rect(
+            WINDOW_WIDTH // 2 - 240,
+            WINDOW_HEIGHT // 2 - 130,
+            480, 260
+        )
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, panel, border_radius=12
+        )
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL_BORDER, panel, 3,
+            border_radius=12
+        )
+
+        # Message de victoire
+        title_font = pygame.font.SysFont("Arial", 32, bold=True)
+
+        title = title_font.render(
+            f"Le joueur {winner_name} a gagne !",
+            True,
+            winner_color
+        )
+        self.screen.blit(
+            title, title.get_rect(center=(panel.centerx, panel.y + 65))
+        )
+
+        # Temps final
+        total_seconds = int(model.elapsed_time)
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+
+        time_text = self.font.render(
+            f"Temps : {minutes:02d}:{seconds:02d}",
+            True,
+            COLOR_TEXT
+        )
+        self.screen.blit(
+            time_text,
+            time_text.get_rect(center=(panel.centerx, panel.y + 130))
+        )
+
+        # Indication pour quitter
+        info = self.small_font.render(
+            "Echap : Retour au menu",
+            True,
+            COLOR_TEXT
+        )
+        self.screen.blit(
+            info,
+            info.get_rect(center=(panel.centerx, panel.y + 205))
+        )
+
+
+        
 
 

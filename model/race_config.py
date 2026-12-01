@@ -25,7 +25,7 @@ RACE_CONFIGS = {
     },
     1:{  #circuit 2
         "checkpoints":[
-            [(x,16) for x in range (25,30)],
+            [(x,16) for x in range (26,31)],
             [(14,y) for y in range (9,13)],
             [(x,15) for x in range (2,6)]
         ],

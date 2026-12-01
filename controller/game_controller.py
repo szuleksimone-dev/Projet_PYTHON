@@ -80,6 +80,12 @@ class GameController:
         elif state == GameState.CIRCUIT_SELECTION:
             self.handle_circuit_selection_key(key)
 
+        elif state == GameState.RACING:
+            # Retour au menu après la victoire
+            if self.model.is_race_finished() and key == pygame.K_ESCAPE:
+                self.model.state = GameState.MENU
+
+
     def handle_menu_key(self, key: int) -> None:
         """
         Gère les commandes du menu principal.
