@@ -19,7 +19,7 @@ class GameModel:
     les tours et les blocs spéciaux.
     """
 
-    def __init__(self, start_col=7, start_row=1):
+    def __init__(self, start_col=9, start_row=2):
         """
         Initialise le modèle avec le menu principal.
 
@@ -107,7 +107,7 @@ class GameModel:
         self.circuit = Circuit(grid=grid)
 
         # Lecture des paramètres provisoires de la course.
-        race_config = get_race_config()
+        race_config = get_race_config(self.selected_circuit_idx)
 
         # Création des blocs spéciaux.
         # Les positions pourront changer avec le level design.
@@ -131,7 +131,7 @@ class GameModel:
         # Initialise les checkpoints, les tours et l'arrivée.
         self.configure_race(
             checkpoints=race_config["checkpoints"],
-            finish_position=race_config["finish_position"],
+            finish_positions=race_config["finish_positions"],
             laps_to_win=race_config["laps_to_win"]
         )
 
@@ -177,7 +177,7 @@ class GameModel:
         self.last_safe_y = self.car.y
 
     def configure_race(
-        self, checkpoints, finish_position, laps_to_win=3
+        self, checkpoints, finish_positions, laps_to_win=3
     ) -> None:
         """
         Appel : Depuis load_circuit().
@@ -192,7 +192,7 @@ class GameModel:
 
         self.race_coordinator = RaceCoordinator(
             checkpoints=checkpoints,
-            finish_position=finish_position,
+            finish_positions=finish_positions,
             laps_to_win=laps_to_win
         )
 

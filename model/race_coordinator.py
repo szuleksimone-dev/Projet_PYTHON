@@ -10,12 +10,12 @@ class RaceCoordinator:
     Chaque joueur possède sa propre progression.
     """
 
-    def __init__(self, checkpoints, finish_position, laps_to_win=3):
+    def __init__(self, checkpoints, finish_positions, laps_to_win=3):
         """
         Initialise les règles de la course.
 
         checkpoints : liste ordonnée des points de passage.
-        finish_position : position de la ligne d'arrivée.
+        finish_position : liste des cases de la ligne d'arrivée.
         laps_to_win : nombre de tours nécessaires pour gagner.
         """
         if laps_to_win < 1:
@@ -23,9 +23,9 @@ class RaceCoordinator:
 
         # Une liste conserve l'ordre des checkpoints.
         # Le premier élément correspond à CP1.
-        self.checkpoints = list(checkpoints)
+        self.checkpoints = [set(positions) for positions in checkpoints]
 
-        self.finish_position = finish_position
+        self.finish_positions = set(finish_positions)
         self.laps_to_win = laps_to_win
 
         # Nombre de tours de chaque joueur.
@@ -89,7 +89,7 @@ class RaceCoordinator:
             expected_checkpoint = self.checkpoints[index]
 
             # Seul le prochain checkpoint est accepté.
-            if position == expected_checkpoint:
+            if position in expected_checkpoint:
 
                 self.visited[player].add(position)
 
@@ -97,7 +97,7 @@ class RaceCoordinator:
                 self.next_checkpoint_index[player] += 1
 
         # Vérifie le passage sur la ligne d'arrivée.
-        if position == self.finish_position:
+        if position in self.finish_positions:
 
             # Tous les checkpoints doivent être validés.
             if (

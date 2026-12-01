@@ -194,73 +194,49 @@ class GameView:
             return
 
         # Affichage des checkpoints.
-        for col, row in race.checkpoints:
+        for checkpoint in race.checkpoints:    
+            for col, row in checkpoint:
+                x = col * TILE_SIZE
+                y = row * TILE_SIZE
+
+                rect = pygame.Rect(
+                    x + 4, y + 4,
+                    TILE_SIZE - 8, TILE_SIZE - 8
+                )
+
+                # Contour jaune autour de chaque checkpoint.
+                pygame.draw.rect(
+                    self.screen,
+                    (255, 220, 0),
+                    rect,
+                    4,
+                    border_radius=8
+                )
+
+                # Texte CP au centre de la case.
+                label = self.small_font.render(
+                    "CP", True, (255, 220, 0)
+                )
+                self.screen.blit(
+                    label,
+                    label.get_rect(
+                        center=(
+                            x + TILE_SIZE // 2,
+                            y + TILE_SIZE // 2
+                        )
+                    )
+                )
+
+        # Affichage de la ligne d'arrivée.
+        for i, (col, row) in enumerate(sorted(race.finish_positions)):
             x = col * TILE_SIZE
             y = row * TILE_SIZE
 
-            rect = pygame.Rect(
-                x + 4, y + 4,
-                TILE_SIZE - 8, TILE_SIZE - 8
-            )
-
-            # Contour jaune autour de chaque checkpoint.
+            # Pour alterner noir et blanc 
+            color = (255, 255, 255) if i%2 ==0 else (0,0,0)
             pygame.draw.rect(
-                self.screen,
-                (255, 220, 0),
-                rect,
-                4,
-                border_radius=8
+                self.screen, 
+                color,
+                pygame.Rect(x,y,TILE_SIZE, TILE_SIZE)
             )
 
-            # Texte CP au centre de la case.
-            label = self.small_font.render(
-                "CP", True, (255, 220, 0)
-            )
-            self.screen.blit(
-                label,
-                label.get_rect(
-                    center=(
-                        x + TILE_SIZE // 2,
-                        y + TILE_SIZE // 2
-                    )
-                )
-            )
-
-        # Affichage de la ligne d'arrivée.
-        col, row = race.finish_position
-
-        x = col * TILE_SIZE
-        y = row * TILE_SIZE
-
-        # Damier noir et blanc au centre de la case.
-        case_size = TILE_SIZE // 8
-
-        for line in range(2):
-            for column in range(8):
-                color = (
-                    (255, 255, 255)
-                    if (line + column) % 2 == 0
-                    else (20, 20, 20)
-                )
-
-                square = pygame.Rect(
-                    x + column * case_size,
-                    y + TILE_SIZE // 2 - case_size
-                    + line * case_size,
-                    case_size,
-                    case_size
-                )
-
-                pygame.draw.rect(
-                    self.screen,
-                    color,
-                    square
-                )
-
-        # Contour blanc pour identifier l'arrivée.
-        pygame.draw.rect(
-            self.screen,
-            (255, 255, 255),
-            pygame.Rect(x, y, TILE_SIZE, TILE_SIZE),
-            3
-        )
