@@ -178,6 +178,9 @@ class GameView:
                 surf, rect = car.get_rotated_sprite()
                 self.screen.blit(surf, rect)
 
+        # Affichage du compteur de tours des 2 joueurs
+        self._draw_lap_counter(model)
+
     def _draw_race_markers(self, model: GameModel) -> None:
         """
         Appel : Depuis _draw_racing().
@@ -239,4 +242,56 @@ class GameView:
                 color,
                 pygame.Rect(x,y,TILE_SIZE, TILE_SIZE)
             )
+
+    def _draw_lap_counter(self, model: GameModel) -> None:
+        """
+        Affiche le nombre de tours effectués par chaque joueur.*
+        Données viennent de RzceCoordinator.
+        """
+
+        race = model.race_coordinator
+
+        if race is None:
+            return 
+
+        # Informations sur les tours.
+        player1_laps = race.laps["player1"]
+        player2_laps = race.laps["player2"]
+        total_laps = race.laps_to_win
+
+        # Panneau en haut à droite.
+        panel = pygame.Rect(WINDOW_WIDTH - 210, 15, 195, 85)
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, panel, border_radius=8
+        )
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL_BORDER, panel, 2,
+            border_radius=8
+        )
+
+        # Texte du compteur pour chaque joueur.
+        player1_text = self.small_font.render(
+            f"Joueur 1 : {player1_laps}/{total_laps}",
+            True,
+            COLOR_TEXT
+        )
+
+        player2_text = self.small_font.render(
+            f"Joueur 2 : {player2_laps}/{total_laps}",
+            True,
+            COLOR_TEXT
+        )
+
+        self.screen.blit(
+            player1_text,
+            (panel.x + 12, panel.y + 15)
+        )
+
+        self.screen.blit(
+            player2_text,
+            (panel.x + 12, panel.y + 45)
+        )
+            
 
