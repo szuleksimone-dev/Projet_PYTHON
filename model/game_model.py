@@ -180,6 +180,10 @@ class GameModel:
         self.car = Car(*start1)
         self.car2 = Car(*start2)
 
+        # couleur violette pour le J2
+        self.car2.color = (145, 70, 200)
+        self.car2.sprite = self.car2.build_sprite()
+
         # Initialise les positions de sécurité.
         self.last_safe_positions = {
             "player1": (self.car.x, self.car.y),

@@ -28,6 +28,7 @@ class Car:
         self.drift_threshold: float = 10.0  # L'angle de braquage minimum à partir duquel la voiture décide de partir en glissade
         self.drift_friction: float = 0.98   # Le freinage subit par la voiture uniquement lorsqu'elle est en train de glisser de côté
         self.is_drifting: bool = False      # État actuel de la voiture
+        self.color = (255, 165, 0)  # Orange par défaut
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
@@ -105,9 +106,12 @@ class Car:
         Ce qu'il fait : Crée le rectangle rouge avec des bords arrondis représentant la voiture.
         """
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        # Le corps de la voiture (Rouge)
-        pygame.draw.rect(surf, (255, 165, 0), (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
+        # Le corps de la voiture
+        pygame.draw.rect(
+            surf, self.color,
+            (0, 0, CAR_WIDTH, CAR_HEIGHT),
+            border_radius=5
+        )
         # Le pare-brise (Bleu clair) pour repérer l'avant
         pygame.draw.rect(surf, (0, 200, 255), (CAR_WIDTH - 8, 2, 8, CAR_HEIGHT - 4))
         return surf
