@@ -131,7 +131,11 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        # Vérifie si un joueur a déjà gagné.
+        # Bloque les déplacements pendant le décompte
+        if self.model.update_countdown():
+            return
+
+        # Vérifie si un joueur a déjà gagné
         race = getattr(self.model, "race_coordinator", None)
 
         if race is not None and race.winner is not None:

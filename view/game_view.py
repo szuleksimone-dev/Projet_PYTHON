@@ -180,6 +180,10 @@ class GameView:
 
         # Affichage du compteur de tours des 2 joueurs
         self._draw_lap_counter(model)
+        self._draw_timer(model)
+
+        # Affiche le décompte par-dessus le circuit
+        self._draw_countdown(model)
 
     def _draw_race_markers(self, model: GameModel) -> None:
         """
@@ -260,7 +264,7 @@ class GameView:
         total_laps = race.laps_to_win
 
         # Panneau en haut à droite.
-        panel = pygame.Rect(WINDOW_WIDTH - 210, 15, 195, 85)
+        panel = pygame.Rect(WINDOW_WIDTH - 210, 55, 195, 85)
 
         pygame.draw.rect(
             self.screen, COLOR_PANEL, panel, border_radius=8
@@ -293,5 +297,81 @@ class GameView:
             player2_text,
             (panel.x + 12, panel.y + 45)
         )
+
+    def _draw_timer(self, model: GameModel) -> None:
+        """
+        Affiche le temps écoulé depuis le début de la course.
+        """
+        # Conversion du temps en minutes et secondes.
+        total_seconds = int(model.elapsed_time)
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+
+        timer_font = pygame.font.SysFont("Arial", 26, bold=True)
+
+        timer_text = timer_font.render(
+            f"Chrono : {minutes:02d}:{seconds:02d}",
+            True,
+            COLOR_TEXT
+        )
+
+        timer_rect = timer_text.get_rect(
+            topright=(WINDOW_WIDTH - 25, 20)
+        )
+
+        # Rectangle de fond plus foncé
+        background_rect = pygame.Rect(
+            timer_rect.x - 10,
+            timer_rect.y - 6,
+            timer_rect.width + 20,
+            timer_rect.height + 12
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            (40, 40, 50),   # couleur foncée
+            background_rect,
+            border_radius=8
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            COLOR_PANEL_BORDER,
+            background_rect,
+            2,
+            border_radius=8
+        )
+
+        self.screen.blit(timer_text, timer_rect)
+
+    
+    def _draw_countdown(self, model: GameModel) -> None:
+        """Affiche le décompte au centre du circuit."""
+        if not model.countdown_text:
+            return
+
+        # Petit panneau au centre de l'écran
+        rect = pygame.Rect(
+            WINDOW_WIDTH // 2 - 100,
+            WINDOW_HEIGHT // 2 - 60,
+            200, 120
+        )
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, rect, border_radius=12
+        )
+
+        # Texte du décompte
+        font = pygame.font.SysFont("Arial", 55, bold=True)
+        text = font.render(
+            model.countdown_text, True, COLOR_ACCENT
+        )
+
+        self.screen.blit(
+            text, text.get_rect(center=rect.center)
+        )
+
+
             
+
 

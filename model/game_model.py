@@ -9,6 +9,8 @@ from model.race_coordinator import RaceCoordinator
 from model.race_config import get_race_config
 from model.special_blocks import SpecialBlocks
 
+import pygame
+
 
 class GameModel:
     """
@@ -66,6 +68,11 @@ class GameModel:
 
         # Gestion des boosts et des blocs de départ.
         self.special_blocks: SpecialBlocks | None = None
+
+        # Chrono de la course
+        self.start_time = None
+        self.elapsed_time = 0.0
+
 
     def load_circuit(self) -> None:
         """
@@ -134,6 +141,12 @@ class GameModel:
             finish_positions=race_config["finish_positions"],
             laps_to_win=race_config["laps_to_win"]
         )
+
+        # Initialise le chronomètre au lancement de la course / countdown
+        self.countdown_start = pygame.time.get_ticks()
+        self.countdown_text = "3"
+        self.start_time = None
+        self.elapsed_time = 0.0
 
     def spawn_car(self) -> None:
         """
@@ -225,6 +238,16 @@ class GameModel:
         """
         if self.state != GameState.RACING:
             return
+
+        # maj du chrono tant que la course est en cours
+        if not self.is_race_finished() and self.start_time is not None:
+            self.elapsed_time = (
+                pygame.time.get_ticks() - self.start_time
+            ) / 1000
+
+        # Décompte avant la course
+        self.countdown_start = None
+        self.countdown_text = ""
 
         if self.circuit is None:
             return
@@ -330,3 +353,23 @@ class GameModel:
                 player,
                 new_position
             )
+
+        
+    def update_countdown(self) -> bool:
+        """Gère le décompte avant le début de la course."""
+        if self.countdown_start is None:
+            return False
+
+        elapsed = (pygame.time.get_ticks() - self.countdown_start) // 1000
+
+        if elapsed < 3:
+            self.countdown_text = str(3 - elapsed)
+        elif elapsed < 4:
+            self.countdown_text = "START !"
+        else:
+            self.countdown_text = ""
+            self.countdown_start = None
+            self.start_time = pygame.time.get_ticks()
+            return False
+
+        return True

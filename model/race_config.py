@@ -20,7 +20,7 @@ RACE_CONFIGS = {
             [(10,y) for y in range (18,22)],
             [(x,8) for x in range (2,6)]
         ],
-        "finish_positions": [(9,y) for y in range (1,5)],
+        "finish_positions": [(9,y) for y in range (0,7)],
         "boost_positions": [(5, 3), (10, 7)]
     },
     1:{  #circuit 2
@@ -29,7 +29,7 @@ RACE_CONFIGS = {
             [(14,y) for y in range (9,13)],
             [(x,15) for x in range (2,6)]
         ],
-        "finish_positions": [(9,y) for y in range (1,6)],
+        "finish_positions": [(9,y) for y in range (0,8)],
         "boost_positions": [(5, 3), (10, 7)]
     }
 }
