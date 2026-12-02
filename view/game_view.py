@@ -178,6 +178,17 @@ class GameView:
                 surf, rect = car.get_rotated_sprite()
                 self.screen.blit(surf, rect)
 
+        # Affichage du compteur de tours des 2 joueurs
+        self._draw_lap_counter(model)
+        self._draw_timer(model)
+
+        # Affiche le décompte par-dessus le circuit
+        self._draw_countdown(model)
+
+        # Affiche le résultat lorsque la course est terminée.
+        if model.is_race_finished():
+            self._draw_victory(model)
+
     def _draw_race_markers(self, model: GameModel) -> None:
         """
         Appel : Depuis _draw_racing().
@@ -194,73 +205,246 @@ class GameView:
             return
 
         # Affichage des checkpoints.
-        for col, row in race.checkpoints:
+        for checkpoint in race.checkpoints:    
+            for col, row in checkpoint:
+                x = col * TILE_SIZE
+                y = row * TILE_SIZE
+
+                rect = pygame.Rect(
+                    x + 4, y + 4,
+                    TILE_SIZE - 8, TILE_SIZE - 8
+                )
+
+                # Contour jaune autour de chaque checkpoint.
+                pygame.draw.rect(
+                    self.screen,
+                    (255, 220, 0),
+                    rect,
+                    4,
+                    border_radius=8
+                )
+
+                # Texte CP au centre de la case.
+                label = self.small_font.render(
+                    "CP", True, (255, 220, 0)
+                )
+                self.screen.blit(
+                    label,
+                    label.get_rect(
+                        center=(
+                            x + TILE_SIZE // 2,
+                            y + TILE_SIZE // 2
+                        )
+                    )
+                )
+
+        # Affichage de la ligne d'arrivée.
+        for i, (col, row) in enumerate(sorted(race.finish_positions)):
             x = col * TILE_SIZE
             y = row * TILE_SIZE
 
-            rect = pygame.Rect(
-                x + 4, y + 4,
-                TILE_SIZE - 8, TILE_SIZE - 8
-            )
-
-            # Contour jaune autour de chaque checkpoint.
+            # Pour alterner noir et blanc 
+            color = (255, 255, 255) if i%2 ==0 else (0,0,0)
             pygame.draw.rect(
-                self.screen,
-                (255, 220, 0),
-                rect,
-                4,
-                border_radius=8
+                self.screen, 
+                color,
+                pygame.Rect(x,y,TILE_SIZE, TILE_SIZE)
             )
 
-            # Texte CP au centre de la case.
-            label = self.small_font.render(
-                "CP", True, (255, 220, 0)
-            )
-            self.screen.blit(
-                label,
-                label.get_rect(
-                    center=(
-                        x + TILE_SIZE // 2,
-                        y + TILE_SIZE // 2
-                    )
-                )
-            )
+    def _draw_lap_counter(self, model: GameModel) -> None:
+        """
+        Affiche le nombre de tours effectués par chaque joueur.*
+        Données viennent de RzceCoordinator.
+        """
 
-        # Affichage de la ligne d'arrivée.
-        col, row = race.finish_position
+        race = model.race_coordinator
 
-        x = col * TILE_SIZE
-        y = row * TILE_SIZE
+        if race is None:
+            return 
 
-        # Damier noir et blanc au centre de la case.
-        case_size = TILE_SIZE // 8
+        # Informations sur les tours.
+        player1_laps = race.laps["player1"]
+        player2_laps = race.laps["player2"]
+        total_laps = race.laps_to_win
 
-        for line in range(2):
-            for column in range(8):
-                color = (
-                    (255, 255, 255)
-                    if (line + column) % 2 == 0
-                    else (20, 20, 20)
-                )
+        # Panneau en haut à droite.
+        panel = pygame.Rect(WINDOW_WIDTH - 210, 55, 195, 85)
 
-                square = pygame.Rect(
-                    x + column * case_size,
-                    y + TILE_SIZE // 2 - case_size
-                    + line * case_size,
-                    case_size,
-                    case_size
-                )
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, panel, border_radius=8
+        )
 
-                pygame.draw.rect(
-                    self.screen,
-                    color,
-                    square
-                )
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL_BORDER, panel, 2,
+            border_radius=8
+        )
 
-        # Contour blanc pour identifier l'arrivée.
+        # Texte du compteur pour chaque joueur.
+        player1_text = self.small_font.render(
+            f"Joueur 1 : {player1_laps}/{total_laps}",
+            True,
+            COLOR_TEXT
+        )
+
+        player2_text = self.small_font.render(
+            f"Joueur 2 : {player2_laps}/{total_laps}",
+            True,
+            COLOR_TEXT
+        )
+
+        self.screen.blit(
+            player1_text,
+            (panel.x + 12, panel.y + 15)
+        )
+
+        self.screen.blit(
+            player2_text,
+            (panel.x + 12, panel.y + 45)
+        )
+
+    def _draw_timer(self, model: GameModel) -> None:
+        """
+        Affiche le temps écoulé depuis le début de la course.
+        """
+        # Conversion du temps en minutes et secondes.
+        total_seconds = int(model.elapsed_time)
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+
+        timer_font = pygame.font.SysFont("Arial", 26, bold=True)
+
+        timer_text = timer_font.render(
+            f"Chrono : {minutes:02d}:{seconds:02d}",
+            True,
+            COLOR_TEXT
+        )
+
+        timer_rect = timer_text.get_rect(
+            topright=(WINDOW_WIDTH - 25, 20)
+        )
+
+        # Rectangle de fond plus foncé
+        background_rect = pygame.Rect(
+            timer_rect.x - 10,
+            timer_rect.y - 6,
+            timer_rect.width + 20,
+            timer_rect.height + 12
+        )
+
         pygame.draw.rect(
             self.screen,
-            (255, 255, 255),
-            pygame.Rect(x, y, TILE_SIZE, TILE_SIZE),
-            3
+            (40, 40, 50),   # couleur foncée
+            background_rect,
+            border_radius=8
         )
+
+        pygame.draw.rect(
+            self.screen,
+            COLOR_PANEL_BORDER,
+            background_rect,
+            2,
+            border_radius=8
+        )
+
+        self.screen.blit(timer_text, timer_rect)
+
+    
+    def _draw_countdown(self, model: GameModel) -> None:
+        """Affiche le décompte au centre du circuit."""
+        if not model.countdown_text:
+            return
+
+        # Petit panneau au centre de l'écran
+        rect = pygame.Rect(
+            WINDOW_WIDTH // 2 - 100,
+            WINDOW_HEIGHT // 2 - 60,
+            200, 120
+        )
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, rect, border_radius=12
+        )
+
+        # Texte du décompte
+        font = pygame.font.SysFont("Arial", 55, bold=True)
+        text = font.render(
+            model.countdown_text, True, COLOR_ACCENT
+        )
+
+        self.screen.blit(
+            text, text.get_rect(center=rect.center)
+        )
+
+
+    def _draw_victory(self, model: GameModel) -> None:
+        """Affiche le gagnant et son temps à la fin de la course."""
+        race = model.race_coordinator
+
+        if race is None or race.winner is None:
+            return
+
+        # Couleur et nom du joueur gagnant
+        if race.winner == "player1":
+            winner_name = "orange"
+            winner_color = (255, 165, 0)
+        else:
+            winner_name = "violet"
+            winner_color = (145, 70, 200)
+
+        # Panneau au centre de l'écran
+        panel = pygame.Rect(
+            WINDOW_WIDTH // 2 - 240,
+            WINDOW_HEIGHT // 2 - 130,
+            480, 260
+        )
+
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL, panel, border_radius=12
+        )
+        pygame.draw.rect(
+            self.screen, COLOR_PANEL_BORDER, panel, 3,
+            border_radius=12
+        )
+
+        # Message de victoire
+        title_font = pygame.font.SysFont("Arial", 32, bold=True)
+
+        title = title_font.render(
+            f"Le joueur {winner_name} a gagne !",
+            True,
+            winner_color
+        )
+        self.screen.blit(
+            title, title.get_rect(center=(panel.centerx, panel.y + 65))
+        )
+
+        # Temps final
+        total_seconds = int(model.elapsed_time)
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+
+        time_text = self.font.render(
+            f"Temps : {minutes:02d}:{seconds:02d}",
+            True,
+            COLOR_TEXT
+        )
+        self.screen.blit(
+            time_text,
+            time_text.get_rect(center=(panel.centerx, panel.y + 130))
+        )
+
+        # Indication pour quitter
+        info = self.small_font.render(
+            "Echap : Retour au menu",
+            True,
+            COLOR_TEXT
+        )
+        self.screen.blit(
+            info,
+            info.get_rect(center=(panel.centerx, panel.y + 205))
+        )
+
+
+        
+
+

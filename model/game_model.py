@@ -9,6 +9,8 @@ from model.race_coordinator import RaceCoordinator
 from model.race_config import get_race_config
 from model.special_blocks import SpecialBlocks
 
+import pygame
+
 
 class GameModel:
     """
@@ -19,7 +21,7 @@ class GameModel:
     les tours et les blocs spéciaux.
     """
 
-    def __init__(self, start_col=7, start_row=1):
+    def __init__(self, start_col=9, start_row=2):
         """
         Initialise le modèle avec le menu principal.
 
@@ -67,6 +69,11 @@ class GameModel:
         # Gestion des boosts et des blocs de départ.
         self.special_blocks: SpecialBlocks | None = None
 
+        # Chrono de la course
+        self.start_time = None
+        self.elapsed_time = 0.0
+
+
     def load_circuit(self) -> None:
         """
         Appel : Depuis GameController.
@@ -107,7 +114,7 @@ class GameModel:
         self.circuit = Circuit(grid=grid)
 
         # Lecture des paramètres provisoires de la course.
-        race_config = get_race_config()
+        race_config = get_race_config(self.selected_circuit_idx)
 
         # Création des blocs spéciaux.
         # Les positions pourront changer avec le level design.
@@ -131,9 +138,15 @@ class GameModel:
         # Initialise les checkpoints, les tours et l'arrivée.
         self.configure_race(
             checkpoints=race_config["checkpoints"],
-            finish_position=race_config["finish_position"],
+            finish_positions=race_config["finish_positions"],
             laps_to_win=race_config["laps_to_win"]
         )
+
+        # Initialise le chronomètre au lancement de la course / countdown
+        self.countdown_start = pygame.time.get_ticks()
+        self.countdown_text = "3"
+        self.start_time = None
+        self.elapsed_time = 0.0
 
     def spawn_car(self) -> None:
         """
@@ -167,6 +180,10 @@ class GameModel:
         self.car = Car(*start1)
         self.car2 = Car(*start2)
 
+        # couleur violette pour le J2
+        self.car2.color = (145, 70, 200)
+        self.car2.sprite = self.car2.build_sprite()
+
         # Initialise les positions de sécurité.
         self.last_safe_positions = {
             "player1": (self.car.x, self.car.y),
@@ -177,7 +194,7 @@ class GameModel:
         self.last_safe_y = self.car.y
 
     def configure_race(
-        self, checkpoints, finish_position, laps_to_win=3
+        self, checkpoints, finish_positions, laps_to_win=3
     ) -> None:
         """
         Appel : Depuis load_circuit().
@@ -192,7 +209,7 @@ class GameModel:
 
         self.race_coordinator = RaceCoordinator(
             checkpoints=checkpoints,
-            finish_position=finish_position,
+            finish_positions=finish_positions,
             laps_to_win=laps_to_win
         )
 
@@ -225,6 +242,16 @@ class GameModel:
         """
         if self.state != GameState.RACING:
             return
+
+        # maj du chrono tant que la course est en cours
+        if not self.is_race_finished() and self.start_time is not None:
+            self.elapsed_time = (
+                pygame.time.get_ticks() - self.start_time
+            ) / 1000
+
+        # Décompte avant la course
+        self.countdown_start = None
+        self.countdown_text = ""
 
         if self.circuit is None:
             return
@@ -330,3 +357,23 @@ class GameModel:
                 player,
                 new_position
             )
+
+        
+    def update_countdown(self) -> bool:
+        """Gère le décompte avant le début de la course."""
+        if self.countdown_start is None:
+            return False
+
+        elapsed = (pygame.time.get_ticks() - self.countdown_start) // 1000
+
+        if elapsed < 3:
+            self.countdown_text = str(3 - elapsed)
+        elif elapsed < 4:
+            self.countdown_text = "START !"
+        else:
+            self.countdown_text = ""
+            self.countdown_start = None
+            self.start_time = pygame.time.get_ticks()
+            return False
+
+        return True

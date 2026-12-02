@@ -6,6 +6,7 @@ Légende :
     I : glace (ice)
     F : barrière (fence)
     T : boue (terre) 
+    D : départ/arrivée
 
 Chaque carte = 24x32 
 """
