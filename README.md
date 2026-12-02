@@ -22,7 +22,10 @@
 
     Membre 1 (Simone) : fonctions mathématiques/physiques...
 
-    Membre 2 (Reyhane) :
+    Membre 2 (Reyhane) :- Compréhension de certaines fonctions Python et de la gestion des événements clavier.
+- Aide pour les tests unitaires (`unittest`, `Mock`) et le débogage.
+- Compréhension de la logique des checkpoints et des boosts.
+- Aide ponctuelle pour résoudre les conflits Git et reformuler certains commentaires.
 
     Membre 3 (Jynan) :
     - Fonctions Python et structures de données (.copy(), enumerate)
