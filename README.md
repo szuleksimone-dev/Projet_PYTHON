@@ -13,7 +13,23 @@
 
 ## Utilisation des outils d'IA
 
-    (à compléter au cours du projet)
+    En général : 
+    - rédiger / reformuler certains commentaires et doctrings pour les rendre plus synthétiques et être sûres qu'ils décrivent clairement le rôle des classes et des méthodes
+
+    - comprendre la structure du code de base et certaines fonctions Python, et plus particulièrement de Pygame
+
+    - aider pour le debug 
+
+    Membre 1 (Simone) : fonctions mathématiques/physiques...
+
+    Membre 2 (Reyhane) :
+
+    Membre 3 (Jynan) :
+    - Fonctions Python et structures de données (.copy(), enumerate)
+    - Notions Python plus complexes (compréhension de liste imbriquée, dico imbriqués, déballage de tuples, valeur None)
+    - Fonctions Pygame
+    - Tests (setUp(), assertIn(), assertIsNone(), assertIsNotNone())
+
 
 ## Répartition du travail et planning
 
