@@ -9,36 +9,36 @@ class RoadTile:
         self.row = row
         self.tile_type = tile_type
         
-        # Définition des propriétés physiques selon le type de terrain
+       # Définition des propriétés physiques selon le type de terrain
         if self.tile_type == "ice":
-            self.grip = 0.03               # Glissade latérale extrême (adhérence quasi nulle)
-            self.traction_factor = 0.4     # Mauvaise motricité : patine beaucoup à l'accélération/freinage
-            self.drift_threshold = 5.0     # Dérape instantanément (dès 5° d'écart)
-            self.drift_friction = 0.995    # Conserve presque toute sa vitesse en dérapant (effet patinoire)
-            
+            self.grip = 0.015              # Rattrapage très faible : glisse très longue et ample
+            self.traction_factor = 0.50    # Accélération/freinage limités : les roues patinent
+            self.drift_threshold = 3.0     # Part en drift quasi immédiatement dès qu'on tourne
+            self.drift_friction = 0.995    # Garde presque toute sa vitesse pendant la glissade
+
         elif self.tile_type == "grass":
-            self.grip = 0.07               # Adhérence latérale faible
-            self.traction_factor = 0.6     # Motricité moyenne
-            self.drift_threshold = 18.0    # Dérape plus facilement que sur la route
-            self.drift_friction = 0.986    # Freine un tout petit peu plus que la route en dérapant, mais reste fluide
+            self.grip = 0.05               # Rattrapage faible : la voiture dérive facilement sur l'herbe
+            self.traction_factor = 0.50    # Motricité réduite : relance plus lente hors piste
+            self.drift_threshold = 7.0     # Décroche vite si on braque en courbe
+            self.drift_friction = 0.975    # Freine un peu plus que la route en glissant
 
         elif self.tile_type == "terre":
-            self.grip = 0.05               # Glisse un peu (entre la glace et l'herbe, style rallye)
-            self.traction_factor = 0.65    # Motricité correcte mais ça patine légèrement
-            self.drift_threshold = 8.0     # Dérape très facilement au braquage
-            self.drift_friction = 0.99     # Conserve très bien sa vitesse en glissade
+            self.grip = 0.035              # Glisse marquée et fluide style rallye
+            self.traction_factor = 0.70    # Motricité correcte pour enchaîner les virages en glisse
+            self.drift_threshold = 5.0     # Déclenche le drift très facilement au volant
+            self.drift_friction = 0.988    # Maintient bien la vitesse en travers
 
         elif self.tile_type == "empty":
-            self.grip = 0.0                
-            self.traction_factor = 0.0     
-            self.drift_threshold = 0.0     
-            self.drift_friction = 0.0     
+            self.grip = 0.0                # Aucun grip (tuile hors-piste / téléportation)
+            self.traction_factor = 0.0     # Aucune traction
+            self.drift_threshold = 0.0     # Aucun seuil de drift
+            self.drift_friction = 0.0      # Aucun frottement appliqué
 
-        else: # "road"
-            self.grip = 0.20               # Très bonne adhérence latérale (accroche bien)
-            self.traction_factor = 1.0     # 100% de l'accélération et du freinage
-            self.drift_threshold = 15.0    # Difficile de déraper (nécessite un vrai coup de volant)
-            self.drift_friction = 0.96     # Frottement de référence lors d'un dérapage sur bitume
+        else:  # "road"
+            self.grip = 0.08               # Assez souple pour laisser glisser l'arrière sans coller sur des rails
+            self.traction_factor = 0.90    # Bonne accélération et bon freinage sans emballement
+            self.drift_threshold = 8.0     # Drift accessible dès un braquage marqué
+            self.drift_friction = 0.982    # Conserve bien l'élan pendant un long drift
 
         self.sprite: pygame.Surface | None = None
 

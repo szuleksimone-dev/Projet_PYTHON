@@ -9,10 +9,10 @@ GRID_ROWS = 24
 CAR_ACCELERATION = 0.08
 CAR_WIDTH = 50
 CAR_HEIGHT = 30
-CAR_BRAKE = 0.08      
+CAR_BRAKE = 0.09     
 CAR_MAX_REVERSE_SPEED = 2.0 
-CAR_TURN_SPEED = 3.0
-CAR_FRICTION = 0.99 # Multiplicateur (1.0 = aucune friction, 0.9 = friction très forte)
+CAR_TURN_SPEED = 4.0
+CAR_FRICTION = 0.98 # Multiplicateur (1.0 = aucune friction, 0.9 = friction très forte)
 
 
 class GameState:
