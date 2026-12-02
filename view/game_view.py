@@ -172,6 +172,9 @@ class GameView:
         # Dessine les points de passage et l'arrivée.
         self._draw_race_markers(model)
 
+        # Dessine les zones de boost
+        self._draw_boosts(model)
+
         # Dessine les deux voitures au-dessus du circuit.
         for car in (model.car, model.car2):
             if car is not None:
@@ -249,6 +252,32 @@ class GameView:
                 self.screen, 
                 color,
                 pygame.Rect(x,y,TILE_SIZE, TILE_SIZE)
+            )
+
+    def _draw_boosts(self, model: GameModel) -> None:
+        """Affiche les zones de boost présentes sur le circuit."""
+        if model.special_blocks is None:
+            return
+
+        for col, row in model.special_blocks.boost_positions:
+            x = col * TILE_SIZE
+            y = row * TILE_SIZE
+
+            # Fond jaune pour identifier le boost.
+            pygame.draw.rect(
+                self.screen,
+                (0, 255, 255),
+                (x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6),
+                border_radius=5
+            )
+
+            # Lettre B au centre de la case.
+            text = self.small_font.render("B", True, (30, 30, 30))
+            self.screen.blit(
+                text,
+                text.get_rect(
+                    center=(x + TILE_SIZE // 2, y + TILE_SIZE // 2)
+                )
             )
 
     def _draw_lap_counter(self, model: GameModel) -> None:

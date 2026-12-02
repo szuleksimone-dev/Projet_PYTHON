@@ -21,7 +21,7 @@ RACE_CONFIGS = {
             [(x,8) for x in range (2,6)]
         ],
         "finish_positions": [(9,y) for y in range (0,7)],
-        "boost_positions": [(5, 3), (10, 7)]
+        "boost_positions": [(24, 2), (6, 16), (18,20)]
     },
     1:{  #circuit 2
         "checkpoints":[
@@ -30,7 +30,7 @@ RACE_CONFIGS = {
             [(x,15) for x in range (2,6)]
         ],
         "finish_positions": [(9,y) for y in range (0,8)],
-        "boost_positions": [(5, 3), (10, 7)]
+        "boost_positions": [(3, 6), (16, 2), (16, 4), (10,21), (24,21)]
     }
 }
 
