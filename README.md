@@ -25,7 +25,10 @@
     - Equilibrage des terrains : ajustement des coefficients de grip, de traction et de frottement selon les différentes surfaces (route, herbe, terre, glace)
     - Débogage de la sécurité hors-piste : résolution d'un bug de blocage (« mur invisible ») lors de la téléportation au dernier point sain en recentrant la position de sécurité au milieu de la dernière tuile valide
 
-    Membre 2 (Reyhane) :
+    Membre 2 (Reyhane) :- Compréhension de certaines fonctions Python et de la gestion des événements clavier.
+- Aide pour les tests unitaires (`unittest`, `Mock`) et le débogage.
+- Compréhension de la logique des checkpoints et des boosts.
+- Aide ponctuelle pour résoudre les conflits Git et reformuler certains commentaires.
 
     Membre 3 (Jynan) :
     - Fonctions Python et structures de données (.copy(), enumerate)
