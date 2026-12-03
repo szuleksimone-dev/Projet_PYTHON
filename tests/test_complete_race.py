@@ -26,7 +26,6 @@ class TestCompleteRace(unittest.TestCase):
     def move_to_tile(self, player, position):
         """
         Place une voiture sur une case du circuit.
-
         Cette méthode simule le passage sur une case
         sans utiliser les commandes du clavier.
         """
@@ -44,17 +43,38 @@ class TestCompleteRace(unittest.TestCase):
         # Le modèle vérifie les checkpoints et l'arrivée.
         self.model.update()
 
+    def get_finish_position(self):
+        """
+        Choisit une case de route sur la ligne d'arrivée.
+        """
+        race = self.model.race_coordinator
+
+        for position in sorted(race.finish_positions):
+            col, row = position
+            tile = self.model.circuit.get_tile(col, row)
+
+            if tile is not None and tile.tile_type == "road":
+                return position
+
+        raise ValueError("Aucune case de route sur l'arrivée.")
+
     def complete_lap(self, player):
         """
-        Simule le passage sur tous les checkpoints
+        Simule le passage sur les zones de checkpoints
         puis sur la ligne d'arrivée.
         """
         race = self.model.race_coordinator
 
-        for checkpoint in race.checkpoints:
+        # Chaque checkpoint contient plusieurs cases.
+        # Une seule case suffit pour valider chaque zone.
+        for zone in race.checkpoints:
+            checkpoint = sorted(zone)[0]
             self.move_to_tile(player, checkpoint)
 
-        self.move_to_tile(player, race.finish_position)
+        self.move_to_tile(
+            player,
+            self.get_finish_position()
+        )
 
     def test_incomplete_lap(self):
         """
@@ -62,14 +82,14 @@ class TestCompleteRace(unittest.TestCase):
         """
         race = self.model.race_coordinator
 
-        # Le joueur passe seulement sur un checkpoint.
-        checkpoint = next(iter(race.checkpoints))
+        # Le joueur valide uniquement le premier checkpoint.
+        checkpoint = sorted(race.checkpoints[0])[0]
         self.move_to_tile("player1", checkpoint)
 
         # Puis il traverse la ligne d'arrivée.
         self.move_to_tile(
             "player1",
-            race.finish_position
+            self.get_finish_position()
         )
 
         self.assertEqual(race.laps["player1"], 0)
@@ -110,6 +130,7 @@ class TestCompleteRace(unittest.TestCase):
             race.laps_to_win
         )
         self.assertEqual(race.winner, "player2")
+        self.assertTrue(self.model.is_race_finished())
 
 
 if __name__ == "__main__":

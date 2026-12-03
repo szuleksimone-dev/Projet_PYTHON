@@ -31,8 +31,8 @@ class TestBoostIntegration(unittest.TestCase):
         car = self.model.car
 
         # Place la voiture au centre du premier boost.
-        car.x = 5 * TILE_SIZE + TILE_SIZE // 2
-        car.y = 3 * TILE_SIZE + TILE_SIZE // 2
+        car.x = 24 * TILE_SIZE + TILE_SIZE // 2
+        car.y = 2 * TILE_SIZE + TILE_SIZE // 2
         car.speed = 0.0
 
         # Le modèle vérifie la case de boost.
@@ -47,8 +47,8 @@ class TestBoostIntegration(unittest.TestCase):
         """
         car = self.model.car
 
-        car.x = 5 * TILE_SIZE + TILE_SIZE // 2
-        car.y = 3 * TILE_SIZE + TILE_SIZE // 2
+        car.x = 24 * TILE_SIZE + TILE_SIZE // 2
+        car.y = 2 * TILE_SIZE + TILE_SIZE // 2
         car.speed = 0.0
 
         # Premier passage : le boost est activé.
@@ -72,8 +72,8 @@ class TestBoostIntegration(unittest.TestCase):
         start1 = blocks.get_start_position("player1")
         start2 = blocks.get_start_position("player2")
 
-        self.assertEqual(start1, (7, 1))
-        self.assertEqual(start2, (7, 2))
+        self.assertEqual(start1, (9, 2))
+        self.assertEqual(start2, (9, 3))
 
         self.assertEqual(
             self.model.car.x,

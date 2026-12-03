@@ -61,8 +61,8 @@ class TestGameModelRace(unittest.TestCase):
         valide un tour et désigne le vainqueur.
         """
         self.model.configure_race(
-            checkpoints=[(1, 0)],
-            finish_position=(2, 0),
+            checkpoints=[[(1, 0)]],
+            finish_positions=[(2, 0)],
             laps_to_win=1
         )
 
@@ -94,8 +94,8 @@ class TestGameModelRace(unittest.TestCase):
         visité le checkpoint ne valide aucun tour.
         """
         self.model.configure_race(
-            checkpoints=[(1, 0)],
-            finish_position=(2, 0),
+            checkpoints=[[(1, 0)]],
+            finish_positions=[(2, 0)],
             laps_to_win=1
         )
 
@@ -120,8 +120,8 @@ class TestGameModelRace(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             model.configure_race(
-                checkpoints=[(1, 0)],
-                finish_position=(2, 0)
+                checkpoints=[[(1, 0)]],
+                finish_positions=[(2, 0)]
             )
 
 

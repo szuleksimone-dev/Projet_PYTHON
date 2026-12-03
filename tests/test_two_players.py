@@ -29,10 +29,9 @@ class TestTwoPlayers(unittest.TestCase):
         self.assertIsNotNone(model.car)
         self.assertIsNotNone(model.car2)
 
-        # Les deux joueurs ne partagent pas le même objet.
+        # Les voitures sont deux objets différents.
         self.assertIsNot(model.car, model.car2)
 
-        # Les voitures ne commencent pas au même endroit.
         position1 = (model.car.x, model.car.y)
         position2 = (model.car2.x, model.car2.y)
 
@@ -56,13 +55,11 @@ class TestTwoPlayers(unittest.TestCase):
         # Mise à jour des deux voitures.
         model.update()
 
-        # La première voiture avance.
         self.assertNotEqual(
             (model.car.x, model.car.y),
             position1
         )
 
-        # La deuxième voiture reste immobile.
         self.assertEqual(
             (model.car2.x, model.car2.y),
             position2
@@ -81,6 +78,7 @@ class TestTwoPlayers(unittest.TestCase):
             state=GameState.RACING,
             car=voiture1,
             car2=voiture2,
+            update_countdown=Mock(return_value=False),
             update=Mock()
         )
 
@@ -122,6 +120,9 @@ class TestTwoPlayers(unittest.TestCase):
         # Le joueur 2 tourne uniquement sa voiture.
         voiture2.steer_right.assert_called_once_with()
         voiture2.accelerate.assert_not_called()
+
+        # Vérifie que le décompte est consulté.
+        modele.update_countdown.assert_called_once_with()
 
         # Le modèle est mis à jour une seule fois.
         modele.update.assert_called_once_with()

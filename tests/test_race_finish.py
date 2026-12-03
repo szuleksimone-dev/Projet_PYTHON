@@ -32,17 +32,28 @@ class TestRaceFinish(unittest.TestCase):
         race = self.model.race_coordinator
 
         for _ in range(race.laps_to_win):
-            for checkpoint in race.checkpoints:
+
+            # Chaque checkpoint est une zone de plusieurs cases.
+            for zone in race.checkpoints:
+                checkpoint = sorted(zone)[0]
+
                 race.update_player_tile(
                     "player1",
                     checkpoint
                 )
 
+            # Passage sur une case de la ligne d'arrivée.
+            finish_position = sorted(race.finish_positions)[0]
+
             race.update_player_tile(
                 "player1",
-                race.finish_position
+                finish_position
             )
 
+        self.assertEqual(
+            race.laps["player1"],
+            race.laps_to_win
+        )
         self.assertEqual(race.winner, "player1")
         self.assertTrue(self.model.is_race_finished())
 

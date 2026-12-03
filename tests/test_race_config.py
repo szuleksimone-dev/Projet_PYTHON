@@ -1,3 +1,4 @@
+
 # Kart-Engine v2.3
 
 import unittest
@@ -30,15 +31,16 @@ class TestRaceConfig(unittest.TestCase):
 
         self.assertIsNotNone(race)
 
-        # Une liste conserve l'ordre des checkpoints.
+        # Chaque checkpoint est une zone de plusieurs cases.
         self.assertEqual(
             race.checkpoints,
-            list(config["checkpoints"])
+            [set(zone) for zone in config["checkpoints"]]
         )
 
+        # La ligne d'arrivée contient plusieurs cases.
         self.assertEqual(
-            race.finish_position,
-            config["finish_position"]
+            race.finish_positions,
+            set(config["finish_positions"])
         )
 
         self.assertEqual(
@@ -51,7 +53,6 @@ class TestRaceConfig(unittest.TestCase):
             race.next_checkpoint_index["player1"],
             0
         )
-
         self.assertEqual(
             race.next_checkpoint_index["player2"],
             0
@@ -68,7 +69,6 @@ class TestRaceConfig(unittest.TestCase):
         # Simulation d'une ancienne progression.
         model.race_coordinator.laps["player1"] = 2
         model.race_coordinator.winner = "player1"
-
         model.race_coordinator.next_checkpoint_index["player1"] = 2
 
         # Chargement d'une nouvelle course.
@@ -78,17 +78,14 @@ class TestRaceConfig(unittest.TestCase):
             model.race_coordinator.laps["player1"],
             0
         )
-
         self.assertEqual(
             model.race_coordinator.laps["player2"],
             0
         )
-
         self.assertEqual(
             model.race_coordinator.next_checkpoint_index["player1"],
             0
         )
-
         self.assertIsNone(
             model.race_coordinator.winner
         )
@@ -102,48 +99,43 @@ class TestRaceConfig(unittest.TestCase):
         model.load_circuit()
         model.state = GameState.RACING
 
-        # Premier checkpoint du circuit.
-        checkpoint = get_race_config()["checkpoints"][0]
+        # Choisit une case de la première zone checkpoint.
+        checkpoint = get_race_config()["checkpoints"][0][0]
         col, row = checkpoint
 
         def aller_au_checkpoint(voiture):
             """
             Simule l'arrivée d'une voiture
-            sur la case du checkpoint.
+            sur une case du checkpoint.
             """
             voiture.x = (col + 0.5) * TILE_SIZE
             voiture.y = (row + 0.5) * TILE_SIZE
 
-        # Remplace uniquement le mouvement physique
-        # pour tester la logique de course.
+        # Remplace uniquement le déplacement physique.
         model.car.update_position = Mock(
             side_effect=lambda: aller_au_checkpoint(model.car)
         )
-
         model.car2.update_position = Mock(
             side_effect=lambda: aller_au_checkpoint(model.car2)
         )
 
-        # Mise à jour du modèle.
         model.update()
 
-        # Chaque joueur valide CP1.
+        # Les deux joueurs ont validé CP1.
         self.assertIn(
             checkpoint,
             model.race_coordinator.visited["player1"]
         )
-
         self.assertIn(
             checkpoint,
             model.race_coordinator.visited["player2"]
         )
 
-        # Les deux joueurs attendent maintenant CP2.
+        # Chaque joueur attend maintenant CP2.
         self.assertEqual(
             model.race_coordinator.next_checkpoint_index["player1"],
             1
         )
-
         self.assertEqual(
             model.race_coordinator.next_checkpoint_index["player2"],
             1
@@ -151,28 +143,29 @@ class TestRaceConfig(unittest.TestCase):
 
     def test_checkpoints_mauvais_ordre(self):
         """
-        Vérifie qu'un checkpoint ne peut pas
-        être validé avant les précédents.
+        Vérifie que les checkpoints doivent être
+        franchis dans le bon ordre.
         """
         config = get_race_config()
 
         race = RaceCoordinator(
             checkpoints=config["checkpoints"],
-            finish_position=config["finish_position"],
+            finish_positions=config["finish_positions"],
             laps_to_win=config["laps_to_win"]
         )
 
-        cp1, cp2, cp3, cp4 = config["checkpoints"]
+        # Choisit une case dans chaque zone.
+        cp1 = config["checkpoints"][0][0]
+        cp3 = config["checkpoints"][2][0]
+        arrivee = config["finish_positions"][0]
 
         # Le joueur essaie CP3 avant CP1.
         race.update_player_tile("player1", cp3)
 
-        # Aucun checkpoint n'est validé.
         self.assertEqual(
             race.next_checkpoint_index["player1"],
             0
         )
-
         self.assertEqual(
             race.visited["player1"],
             set()
@@ -186,21 +179,18 @@ class TestRaceConfig(unittest.TestCase):
             1
         )
 
-        # Il essaie CP4 sans passer par CP2.
-        race.update_player_tile("player1", cp4)
+        # Il essaie CP3 sans passer par CP2.
+        race.update_player_tile("player1", cp3)
 
-        # CP4 est ignoré : le prochain reste CP2.
+        # CP3 est ignoré : le prochain reste CP2.
         self.assertEqual(
             race.next_checkpoint_index["player1"],
             1
         )
 
-        # Le passage sur la ligne d'arrivée
-        # ne valide pas un tour incomplet.
-        race.update_player_tile(
-            "player1",
-            config["finish_position"]
-        )
+        # Une arrivée sans tous les checkpoints
+        # ne valide pas un tour.
+        race.update_player_tile("player1", arrivee)
 
         self.assertEqual(
             race.laps["player1"],
@@ -209,7 +199,7 @@ class TestRaceConfig(unittest.TestCase):
 
     def test_checkpoints_bon_ordre(self):
         """
-        Vérifie que CP1, CP2, CP3 et CP4
+        Vérifie que CP1, CP2 et CP3
         doivent être franchis dans cet ordre
         avant de valider un tour.
         """
@@ -217,15 +207,13 @@ class TestRaceConfig(unittest.TestCase):
 
         race = RaceCoordinator(
             checkpoints=config["checkpoints"],
-            finish_position=config["finish_position"],
+            finish_positions=config["finish_positions"],
             laps_to_win=config["laps_to_win"]
         )
 
-        checkpoints = config["checkpoints"]
-
-        # Le joueur franchit les checkpoints
-        # dans le bon ordre.
-        for index, checkpoint in enumerate(checkpoints):
+        # Le joueur franchit les zones dans le bon ordre.
+        for index, zone in enumerate(config["checkpoints"]):
+            checkpoint = zone[0]
             race.update_player_tile("player1", checkpoint)
 
             self.assertEqual(
@@ -233,10 +221,10 @@ class TestRaceConfig(unittest.TestCase):
                 index + 1
             )
 
-        # Passage sur la ligne d'arrivée.
+        # Passage sur une case de la ligne d'arrivée.
         race.update_player_tile(
             "player1",
-            config["finish_position"]
+            config["finish_positions"][0]
         )
 
         # Un tour est validé.
@@ -245,12 +233,11 @@ class TestRaceConfig(unittest.TestCase):
             1
         )
 
-        # Le joueur doit recommencer par CP1.
+        # Le joueur recommence par CP1.
         self.assertEqual(
             race.next_checkpoint_index["player1"],
             0
         )
-
         self.assertEqual(
             race.visited["player1"],
             set()
@@ -261,7 +248,6 @@ class TestRaceConfig(unittest.TestCase):
             race.laps["player2"],
             0
         )
-
         self.assertEqual(
             race.next_checkpoint_index["player2"],
             0

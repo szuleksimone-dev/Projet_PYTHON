@@ -11,8 +11,11 @@ class TestRaceCoordinator(unittest.TestCase):
     def setUp(self):
         """Crée une course avec deux checkpoints et deux tours."""
         self.race = RaceCoordinator(
-            checkpoints=[(2, 1), (4, 1)],
-            finish_position=(6, 1),
+            checkpoints=[
+                [(2, 1)],
+                [(4, 1)]
+            ],
+            finish_positions=[(6, 1)],
             laps_to_win=2
         )
 
