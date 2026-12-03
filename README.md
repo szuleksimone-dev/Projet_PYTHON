@@ -20,7 +20,10 @@
 
     - aider pour le debug 
 
-    Membre 1 (Simone) : fonctions mathématiques/physiques...
+    Membre 1 (Simone) : 
+    - Modélisation physique et mathématique : compréhension de l'équilibre entre accélération et friction pour obtenir une vitesse limite naturelle, et calcul du décalage angulaire permettant de déclencher et maintenir le dérapage (drift)
+    - Equilibrage des terrains : ajustement des coefficients de grip, de traction et de frottement selon les différentes surfaces (route, herbe, terre, glace)
+    - Débogage de la sécurité hors-piste : résolution d'un bug de blocage (« mur invisible ») lors de la téléportation au dernier point sain en recentrant la position de sécurité au milieu de la dernière tuile valide
 
     Membre 2 (Reyhane) :
 
