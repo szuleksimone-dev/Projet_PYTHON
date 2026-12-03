@@ -58,8 +58,8 @@ class GameModel:
 
         # Sélection du circuit.
         self.circuit_list = [
-            "Circuit Simple",
-            "Circuit Complexe"
+            "Circuit 1 - Facile",
+            "Circuit 2 - Difficile"
         ]
         self.selected_circuit_idx = 0
 
